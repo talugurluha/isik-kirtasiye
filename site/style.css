@@ -449,3 +449,11 @@ footer{padding-bottom:84px}
 @media(max-width:350px){body:has(#nl-badge-frame) .dock{bottom:calc(62px + env(safe-area-inset-bottom,0px))}footer{padding-bottom:128px}}
 .dock b[hidden]{display:none}
 @media(max-width:380px){.dock{left:9px;gap:5px}}
+
+/* Bölüm tek başına açıkken: diğerleri gizli, üst panelin altından başlar */
+main[data-sayfa]>:not(.goster){display:none}
+main[data-sayfa]{min-height:calc(100vh - 120px);overflow:clip;background:var(--kagit)}
+main[data-sayfa=cikti] .print,main[data-sayfa=iletisim] .contact{margin-top:calc(40px - var(--f))}
+main[data-sayfa=iletisim] .contact{min-height:calc(100vh - 160px + var(--f))}
+main[data-sayfa] h2:focus{outline:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}

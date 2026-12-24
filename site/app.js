@@ -98,12 +98,50 @@ cizListe();
 /* Vitrin: ilk beş fotoğraf, gerisi istenince */
 $('picsMore').onclick = () => { document.querySelector('.pics').classList.add('hepsi'); $('picsMore').hidden = true; document.querySelectorAll('.pics a')[5].focus(); };
 
+const ana = $('icerik');
 /* Menüde bulunulan bölümü işaretle */
 const bolum = new IntersectionObserver(es => es.forEach(e => {
+  if (ana.dataset.sayfa) return; // bölüm tek başına açıkken işareti sayfa geçişi koyar
   const a = menu.querySelector(`a[href="#${e.target.id}"]`);
   if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
 }), {rootMargin: '-45% 0px -54% 0px'});
-document.querySelectorAll('main section[id]').forEach(b => bolum.observe(b));
+const izle = () => { bolum.disconnect(); document.querySelectorAll('main section[id]').forEach(b => bolum.observe(b)); };
+
+/* Bölümler ayrı sayfa gibi açılır: #cikti yalnızca o bölümü gösterir, adres boşsa ana sayfanın tamamı görünür */
+const EK = {cikti: ['edevlet']}, BASLIK = document.title;
+let anaYer = 0;
+const goster = (odak, ilk) => {
+  const hedef = location.hash.length > 1 && $(location.hash.slice(1)), sec = hedef && hedef.closest('main > section[id]');
+  const id = sec ? sec.id : '';
+  if (!ilk && id === (ana.dataset.sayfa || '') && hedef === sec) { if (odak) scrollTo({top: 0}); return; }
+  const degis = () => {
+    if (!id) delete ana.dataset.sayfa; else ana.dataset.sayfa = id;
+    for (const b of ana.children) b.classList.toggle('goster', !!id && (b.id === id || !!EK[id]?.includes(b.id)));
+    menu.querySelectorAll('[aria-current]').forEach(a => a.removeAttribute('aria-current'));
+    const a = id && menu.querySelector(`a[href="#${id}"]`);
+    if (a) a.setAttribute('aria-current', 'page');
+    document.title = a ? `${a.textContent} | Işık Kırtasiyeci` : BASLIK;
+    izle(); dispatchEvent(new Event('scroll'));
+    scrollTo({top: id ? 0 : anaYer, behavior: 'instant'});
+    if (id && hedef !== sec) hedef.scrollIntoView({behavior: 'instant', block: 'start'});
+    if (odak && id) { const h = sec.querySelector('h2'); h.tabIndex = -1; h.focus({preventScroll: true}); }
+  };
+  if (!ilk && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(degis).ready.catch(() => {}); else degis();
+};
+history.scrollRestoration = 'manual';
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || a.classList.contains('skip') || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  const h = a.getAttribute('href');
+  if (h === '#') anaYer = 0; else if (!ana.dataset.sayfa) anaYer = scrollY;
+  if (h !== (location.hash || '#')) history.pushState(null, '', h === '#' ? location.pathname + location.search : h);
+  if (h === '#' && !ana.dataset.sayfa) scrollTo({top: 0}); else goster(true);
+});
+addEventListener('popstate', () => goster(false));
+goster(false, true);
+// Doğrudan #bölüm adresiyle gelince tarayıcı sayfayı kaydırmasın
+addEventListener('load', () => { if (location.hash.slice(1) === ana.dataset.sayfa) scrollTo({top: 0, behavior: 'instant'}); });
 
 /* Yorumlar */
 const el = (t, x, c) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; return e; };
@@ -146,7 +184,7 @@ $('revForm').onsubmit = async e => {
 // Sayfa başındayken panel saydam, kaydırınca koyu zeminli olsun
 {
   const top = document.querySelector('.top');
-  const zemin = () => top.classList.toggle('basta', scrollY < 10);
+  const zemin = () => top.classList.toggle('basta', scrollY < 10 && !document.getElementById('icerik').dataset.sayfa);
   addEventListener('scroll', zemin, { passive: true });
   zemin();
 }
