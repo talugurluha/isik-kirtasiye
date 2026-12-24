@@ -114,6 +114,9 @@ const goster = (odak, ilk) => {
   const hedef = location.hash.length > 1 && $(location.hash.slice(1)), sec = hedef && hedef.closest('main > section[id]');
   const id = sec ? sec.id : '';
   if (!ilk && id === (ana.dataset.sayfa || '') && hedef === sec) { if (odak) scrollTo({top: 0}); return; }
+  // Menüde sağdaki bölüme geçerken sayfa sağdan, soldakine dönerken soldan gelir
+  const sira = x => x ? [...ana.children].findIndex(b => b.id === x) : -1;
+  document.documentElement.dataset.yon = sira(id) >= sira(ana.dataset.sayfa) ? 'ileri' : 'geri';
   const degis = () => {
     if (!id) delete ana.dataset.sayfa; else ana.dataset.sayfa = id;
     for (const b of ana.children) b.classList.toggle('goster', !!id && (b.id === id || !!EK[id]?.includes(b.id)));

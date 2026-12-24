@@ -456,4 +456,11 @@ main[data-sayfa]{min-height:calc(100vh - 120px);overflow:clip;background:var(--k
 main[data-sayfa=cikti] .print,main[data-sayfa=iletisim] .contact{margin-top:calc(40px - var(--f))}
 main[data-sayfa=iletisim] .contact{min-height:calc(100vh - 160px + var(--f))}
 main[data-sayfa] h2:focus{outline:none}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+/* Bölüm geçişi: yeni sayfa eskisinin üstüne kayar, üst panel ve alttaki düğmeler yerinde kalır */
+.top{view-transition-name:ust}.dock{view-transition-name:alt}
+::view-transition-old(root),::view-transition-new(root){animation:.5s cubic-bezier(.22,.8,.25,1) both;mix-blend-mode:normal}
+::view-transition-new(root){box-shadow:0 0 44px #1c140999}
+[data-yon=ileri]::view-transition-old(root){animation-name:git-sol}[data-yon=ileri]::view-transition-new(root){animation-name:gel-sag}
+[data-yon=geri]::view-transition-old(root){animation-name:git-sag}[data-yon=geri]::view-transition-new(root){animation-name:gel-sol}
+@keyframes gel-sag{from{transform:translateX(104%)}}@keyframes gel-sol{from{transform:translateX(-104%)}}
+@keyframes git-sol{to{transform:translateX(-24%);filter:brightness(.72)}}@keyframes git-sag{to{transform:translateX(24%);filter:brightness(.72)}}
