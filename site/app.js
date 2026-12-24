@@ -114,9 +114,6 @@ const goster = (odak, ilk) => {
   const hedef = location.hash.length > 1 && $(location.hash.slice(1)), sec = hedef && hedef.closest('main > section[id]');
   const id = sec ? sec.id : '';
   if (!ilk && id === (ana.dataset.sayfa || '') && hedef === sec) { if (odak) scrollTo({top: 0}); return; }
-  // Menüde sağdaki bölüme geçerken sayfa sağdan, soldakine dönerken soldan gelir
-  const sira = x => x ? [...ana.children].findIndex(b => b.id === x) : -1;
-  document.documentElement.dataset.yon = sira(id) >= sira(ana.dataset.sayfa) ? 'ileri' : 'geri';
   const degis = () => {
     if (!id) delete ana.dataset.sayfa; else ana.dataset.sayfa = id;
     for (const b of ana.children) b.classList.toggle('goster', !!id && (b.id === id || !!EK[id]?.includes(b.id)));
@@ -129,7 +126,11 @@ const goster = (odak, ilk) => {
     if (id && hedef !== sec) hedef.scrollIntoView({behavior: 'instant', block: 'start'});
     if (odak && id) { const h = sec.querySelector('h2'); h.tabIndex = -1; h.focus({preventScroll: true}); }
   };
-  if (!ilk && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(degis).ready.catch(() => {}); else degis();
+  if (ilk || !document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return degis();
+  // Işık süpürmesi: sarı ışık soldan sağa geçer, geçtiği yerde yeni bölüm belirir
+  const isin = document.createElement('div'); isin.className = 'isin';
+  const g = document.startViewTransition(() => { degis(); document.querySelector('.isin')?.remove(); document.body.append(isin); });
+  g.ready.catch(() => {}); g.finished.finally(() => isin.remove());
 };
 history.scrollRestoration = 'manual';
 document.addEventListener('click', e => {
