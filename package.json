@@ -1,0 +1,1 @@
+{"name":"isik-kirtasiye","private":true,"type":"module","scripts":{"yerel":"node yerel.mjs"},"dependencies":{"@netlify/blobs":"^10.0.0"}}

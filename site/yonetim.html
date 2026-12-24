@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Yorum yönetimi | Işık Kırtasiye</title><link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Caveat:wght@700&family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap"><link rel="stylesheet" href="style.css">
+<style>body{padding-bottom:0}main{max-width:820px;margin:auto;padding:36px 18px 80px}h2{font-size:28px;margin:40px 0 8px}#giris{display:grid;gap:16px;max-width:420px;margin-top:24px}.y{border-top:2px solid var(--ink);padding:18px 0;display:grid;gap:10px;overflow-wrap:anywhere}.y p{white-space:pre-wrap}#mesaj{margin-top:16px;font-weight:700;color:var(--red)}</style></head>
+<body><header class="top"><span class="isik" aria-hidden="true"><i></i></span><a class="brand" href="./" aria-label="Işık Kırtasiyeci, siteye dön"><span class="imza"><i>Işık</i>Kırtasiyeci</span></a></header>
+<main><h1 style="font-size:40px">Yorum yönetimi</h1>
+<form id="giris"><label class="field" for="sifre">Yönetim şifresi<input id="sifre" type="password" required autocomplete="current-password"></label><button class="btn ink">Yorumları aç</button></form>
+<p id="mesaj" role="status"></p>
+<div id="panel" hidden><h2>Onay bekleyenler (<span id="nB">0</span>)</h2><div id="bekleyen"></div><h2>Yayındakiler (<span id="nO">0</span>)</h2><div id="onayli"></div></div></main>
+<script>
+{
+const $ = id => document.getElementById(id);
+let sifre = '';
+const istek = async govde => {
+  $('mesaj').textContent = '';
+  try {
+    const r = await fetch('/api/yorum-yonet', {method: govde ? 'POST' : 'GET', headers: {authorization: 'Bearer ' + encodeURIComponent(sifre), 'content-type': 'application/json'}, body: govde && JSON.stringify(govde)});
+    const v = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(v.hata || (r.status === 429 ? 'Çok fazla deneme yapıldı, bir dakika bekleyin.' : 'Yorum sistemine ulaşılamadı.'));
+    ciz(v);
+  } catch (e) { $('mesaj').textContent = e.message; }
+};
+const el = (t, x, c) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; return e; };
+const kart = (y, bekliyor) => {
+  const k = el('article', '', 'y'), r = el('div', '', 'row');
+  k.append(el('b', `${y.ad}, ${y.puan}/5, ${new Date(y.tarih).toLocaleString('tr-TR')}`), el('p', y.yorum), r);
+  if (bekliyor) { const o = el('button', 'Yayınla', 'btn wa'); o.onclick = () => istek({id: y.id, islem: 'onayla'}); r.append(o); }
+  const s = el('button', 'Sil', 'btn line'); s.onclick = () => confirm('Bu yorum kalıcı olarak silinsin mi?') && istek({id: y.id, islem: 'sil'}); r.append(s);
+  return k;
+};
+const ciz = v => {
+  $('giris').hidden = true; $('giris').style.display = 'none'; $('panel').hidden = false;
+  $('nB').textContent = v.bekleyen.length; $('nO').textContent = v.onayli.length;
+  $('bekleyen').replaceChildren(...v.bekleyen.map(y => kart(y, true))); $('onayli').replaceChildren(...v.onayli.map(y => kart(y)));
+};
+$('giris').onsubmit = e => { e.preventDefault(); sifre = $('sifre').value; istek(); };
+}
+</script></body></html>

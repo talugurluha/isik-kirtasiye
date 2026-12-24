@@ -1,0 +1,10 @@
+[build]
+  command = "echo hazir"
+  publish = "site"
+[functions]
+  directory = "netlify/functions"
+[[headers]]
+  for = "/yonetim.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    X-Frame-Options = "DENY"
