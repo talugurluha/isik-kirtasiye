@@ -1,6 +1,6 @@
 # Işık Kırtasiyeci
 
-Uşak'taki Işık Kırtasiyeci'nin web sitesi: https://isikkirtasiyetr.netlify.app
+Uşak'taki Işık Kırtasiyeci'nin web sitesi: https://isikkirtasiyeci.com.tr
 
 - `site/`: sayfa, stil, görseller ve yorum yönetim sayfası
 - `netlify/`: müşteri yorumlarını kaydeden ve onaylatan işlevler

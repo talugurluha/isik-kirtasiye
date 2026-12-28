@@ -1,4 +1,6 @@
-:root{color-scheme:light;--sun:#ffc91f;--ink:#1c1409;--blue:#1f3fd6;--deep:#152c9c;--soft:#5b4f3d;--rule:#d9d3c6;--wa:#0f7a3d;--red:#cf1020;--kagit:#fffdf6;--cizgi:#d3e2f5;--not:#ffdc5c;--el:Caveat,"Segoe Print",cursive;--s:36px;
+/* Caveat gelmezse sistem el yazısı aynı genişlikte dursun */
+@font-face{font-family:"El Yedek";src:local("Ink Free"),local("Segoe Print"),local("SegoePrint"),local("Comic Sans MS"),local("ComicSansMS");size-adjust:72%}
+:root{color-scheme:light;--sun:#ffc91f;--ink:#1c1409;--blue:#1f3fd6;--deep:#152c9c;--soft:#5b4f3d;--rule:#d9d3c6;--wa:#0f7a3d;--red:#cf1020;--kagit:#fffdf6;--cizgi:#d3e2f5;--not:#ffdc5c;--el:Caveat,"El Yedek","Segoe Print",cursive;--s:36px;
 --gut:max(5vw,18px);--pad:clamp(48px,5.5vw,84px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:67px}
