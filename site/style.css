@@ -355,7 +355,7 @@ html{scroll-padding-top:calc(67px + var(--ek))}
 .hero .btn.ink:hover{background:#140f08;color:#ffc91f}
 
 /* e-Devlet logosu */
-.edevlet-logo{width:245px;height:auto;margin-bottom:14px}
+.belge{display:block;margin-bottom:14px}
 .gov .resmi{font-size:15px;line-height:1.5;margin-top:14px;color:var(--soft)}
 
 /* Instagram düğmesi: panelde logo, telefondaki menüde logo ve yazı */
