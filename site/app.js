@@ -15,11 +15,14 @@ menuBtn.onclick = () => setMenu(!menu.classList.contains('open'));
 menu.onclick = e => { if (e.target.closest('a')) setMenu(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
 
-/* Açık / kapalı: Türkiye saatine göre, her gün 08.00–20.00 */
-const ACILIS = 8, KAPANIS = 20;
+/* Açık / kapalı: Türkiye saatine göre, [açılış, kapanış] saatleri */
+const SAATLER = {Sat: [9, 20], Sun: [10, 19]}, HAFTA_ICI = [8, 20];
 const durum = () => {
-  const saat = +new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Istanbul', hour: '2-digit', hourCycle: 'h23'}).format(new Date());
-  const acik = saat >= ACILIS && saat < KAPANIS;
+  const simdi = secenek => new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Istanbul', ...secenek}).format(new Date());
+  const saat = +simdi({hour: '2-digit', hourCycle: 'h23'});
+  const [acilis, kapanis] = SAATLER[simdi({weekday: 'short'})] || HAFTA_ICI;
+  const acik = saat >= acilis && saat < kapanis;
+  $('bugunSaat').textContent = `Bugün ${String(acilis).padStart(2, '0')}.00–${kapanis}.00`;
   $('status').textContent = acik ? 'Şu an açığız!' : 'Şu an kapalıyız';
   $('status').parentElement.classList.toggle('off', !acik);
 };
